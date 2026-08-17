@@ -1,5 +1,10 @@
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+artifacts/
 *$py.class
 *.so
 .Python
@@ -26,3 +31,4 @@ data/*.db
 
 # Test video file
 test_12_24.MP4
+*.mp4

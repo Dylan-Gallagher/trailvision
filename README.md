@@ -1,147 +1,90 @@
-# MTB Trail Timing
+# TrailVision
 
-A CLI tool for tracking your MTB trail times using voice detection on GoPro videos.
+TrailVision is a local-first analysis and review system for action-sports video.
+It turns noisy start/finish candidates from voice, IMU, and vision pipelines
+into confidence-weighted, fully auditable trail runs with synchronized
+telemetry.
 
-## Features
+![TrailVision session replay dashboard](docs/trailvision-dashboard.jpg)
 
-- 🎬 Extracts audio from GoPro MP4 videos
-- 🎤 Uses Whisper AI to detect "Start [trail name]" and "Stop" voice commands
-- ⏱️ Calculates trail duration automatically
-- 💾 Stores runs in SQLite database
-- 📊 View your times over time to track improvement
-- 📤 Export data to JSON/CSV for future frontend integration
+## From prototype to product-shaped system
 
-## Installation
+This repository began as Dylan Gallagher's `video-mtb-timing` CLI: extract
+GoPro audio, run Whisper, recognize “start”/“stop,” and store times in SQLite.
+That original implementation is preserved under `legacy/` and in the Git
+history. Version 0.2 rebuilds the idea around deterministic domain logic,
+provenance, replayability, an API, and a review UI.
 
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd video-mtb-timing
-```
+## What is implemented
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+- confidence-weighted fusion of voice, IMU, vision, and manual detections;
+- source reliability priors, timestamp fusion, and retained raw contributors;
+- an explicit run-pairing state machine with anomaly reporting;
+- a Whisper-compatible transcript adapter that uses word timestamps;
+- normalized SQLite storage for sessions, raw candidates, fused events, runs,
+  and 501-point telemetry replays;
+- FastAPI endpoints, generated OpenAPI docs, and a responsive no-build web UI;
+- a deterministic three-run replay that demonstrates missing-modality recovery;
+- seven tests covering the core, transcript boundary, database, API, and UI
+  delivery, plus Ruff and JavaScript syntax checks in CI.
 
-3. Install the CLI tool:
-```bash
-pip install -e .
-```
+The included demo data is synthetic and labelled as such. It proves the
+pipeline and review workflow; it is not an accuracy claim for an untrained
+vision model. Real model adapters can emit the same `Detection` contract and be
+evaluated independently.
 
-## Usage
+## Quick start
 
-### Process a Video
-
-Process a GoPro video to detect trail start/stop times:
-
-```bash
-mtb-time process your_video.mp4
-```
-
-The tool will:
-- Extract audio from the video
-- Transcribe speech using Whisper AI
-- Detect "Start [trail name]" and "Stop" commands
-- Calculate durations and save to database
-
-**Voice Commands:**
-- Say **"Start [trail name]"** when you pass the start line (e.g., "Start North Shore")
-- Say **"Stop"** when you reach the finish line
-
-You can do multiple runs in one video - just repeat the start/stop pattern for each trail!
-
-### List All Runs
-
-View all your recorded runs:
+[`uv`](https://docs.astral.sh/uv/) is the fastest path:
 
 ```bash
-mtb-time list-runs
+uv sync --extra dev
+uv run trailvision demo --db data/trailvision.db
+uv run trailvision serve --db data/trailvision.db --port 8080
 ```
 
-### List Runs for a Specific Trail
+Open `http://127.0.0.1:8080`. API documentation is at `/docs`.
 
-Filter runs by trail name:
+Run the quality gates:
 
 ```bash
-mtb-time list-runs --trail "North Shore"
+uv run ruff format --check trailvision tests
+uv run ruff check trailvision tests
+uv run pytest
+node --check trailvision/static/app.js
 ```
 
-### List All Trails
+## Why the fusion boundary matters
 
-See all unique trails with statistics:
+Every model or sensor is an interchangeable producer of:
 
-```bash
-mtb-time list-trails
+```python
+Detection(
+    timestamp=74.79,
+    kind=EventKind.FINISH,
+    source=DetectionSource.VISION,
+    confidence=0.90,
+    evidence={"run_index": 1},
+)
 ```
 
-This shows:
-- Trail name
-- Total number of runs
-- Average time across all runs
+The core combines candidates close in time, but never throws away their
+provenance. A human can see which sources agreed, inspect confidence, and replay
+the same analysis from stored inputs. The domain engine has no FastAPI,
+database, Whisper, or browser dependency, so it remains easy to test.
 
-### Export Data
+See [architecture](docs/architecture.md) and [fusion design](docs/fusion.md)
+for the deeper engineering notes.
 
-Export all runs to JSON:
+## Repository map
 
-```bash
-mtb-time export-trails --format json
-```
+- `trailvision/fusion.py`: deterministic event fusion and run state machine.
+- `trailvision/voice.py`: Whisper JSON → voice candidates.
+- `trailvision/repository.py`: transactional, idempotent SQLite replay store.
+- `trailvision/api.py`: API and static dashboard delivery.
+- `trailvision/static/`: responsive session-review interface.
+- `tests/`: behavior and integration tests.
+- `legacy/`: the original first-version implementation.
 
-Export to CSV:
+TrailVision is licensed under the MIT License.
 
-```bash
-mtb-time export-trails --format csv
-```
-
-## Examples
-
-**Track multiple trails in one video:**
-1. Start recording
-2. Say "Start Trail A"
-3. Ride Trail A
-4. Say "Stop"
-5. Move to Trail B
-6. Say "Start Trail B"
-7. Ride Trail B
-8. Say "Stop"
-9. Stop recording
-
-```bash
-mtb-time process ride_2024-01-25.mp4
-```
-
-**See your progress on a specific trail:**
-
-```bash
-mtb-time list-runs --trail "North Shore"
-mtb-time list-trails
-```
-
-## Requirements
-
-- Python 3.8+
-- GoPro videos in MP4 format
-- Clear voice commands (no wind noise if possible)
-
-## Tips for Best Results
-
-- Speak clearly when saying start/stop commands
-- Avoid recording with heavy wind noise
-- Allow a moment of silence before and after commands
-- Use consistent trail names for accurate tracking
-
-## Database
-
-All data is stored in `data/mtb_timings.db` (SQLite).
-
-## Future Enhancements
-
-- Web frontend for visualizing progress charts
-- Video trimming to create isolated trail videos
-- Multiple export formats
-- Backup/sync to cloud storage
-
-## License
-
-MIT

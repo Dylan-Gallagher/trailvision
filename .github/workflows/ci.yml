@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --extra dev --locked
+      - run: uv run ruff format --check trailvision tests
+      - run: uv run ruff check trailvision tests
+      - run: uv run pytest
+      - run: node --check trailvision/static/app.js
+      - name: Exercise replay CLI
+        run: |
+          mkdir -p artifacts
+          uv run trailvision demo --db artifacts/ci.db --json > artifacts/session.json
+          python -m json.tool artifacts/session.json > /dev/null

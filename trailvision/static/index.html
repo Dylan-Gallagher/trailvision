@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="TrailVision multimodal action-sports timing dashboard"
+    />
+    <title>TrailVision · Session replay</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="TrailVision home">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <path d="M4 31 17 9l7 12 5-8 9 18H4Z" />
+          <path class="brand-cut" d="m11 31 8-13 4 7 3-5 6 11H11Z" />
+        </svg>
+        <span>TRAIL<span>VISION</span></span>
+      </a>
+      <nav>
+        <a class="active" href="#session">Session</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="/docs">API</a>
+      </nav>
+      <div class="live-pill"><i></i> replay ready</div>
+    </header>
+
+    <main id="session">
+      <section class="session-heading">
+        <div>
+          <div class="eyebrow"><span>SESSION 0184</span><b>ANALYSIS COMPLETE</b></div>
+          <h1 id="session-title">Loading session…</h1>
+          <p id="session-meta">Preparing synchronized evidence and telemetry.</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary" id="export-button">Export JSON</button>
+          <button class="button primary" id="replay-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7 8 5-8 5V7Z" /></svg>
+            Replay fusion
+          </button>
+        </div>
+      </section>
+
+      <section class="process-rail" aria-label="Analysis pipeline">
+        <div class="process-step done"><i>01</i><span>Ingest</span><small>video + telemetry</small></div>
+        <div class="process-line"></div>
+        <div class="process-step done"><i>02</i><span>Detect</span><small>3 signal sources</small></div>
+        <div class="process-line"></div>
+        <div class="process-step active"><i>03</i><span>Fuse</span><small>confidence weighted</small></div>
+        <div class="process-line"></div>
+        <div class="process-step done"><i>04</i><span>Review</span><small>human auditable</small></div>
+      </section>
+
+      <section class="metric-grid" aria-label="Session summary">
+        <article class="metric accent-lime">
+          <span>Detected runs</span><strong id="metric-runs">—</strong><small>complete start / finish pairs</small>
+        </article>
+        <article class="metric accent-orange">
+          <span>Best time</span><strong id="metric-best">—</strong><small id="metric-delta">—</small>
+        </article>
+        <article class="metric accent-blue">
+          <span>Fusion confidence</span><strong id="metric-confidence">—</strong><small>across accepted events</small>
+        </article>
+        <article class="metric accent-white">
+          <span>Evidence points</span><strong id="metric-evidence">—</strong><small>voice · IMU · vision</small>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel timeline-panel">
+          <header class="panel-header">
+            <div><span class="kicker">EVENT FUSION</span><h2>Session timeline</h2></div>
+            <div class="legend">
+              <span><i class="voice"></i>Voice</span>
+              <span><i class="imu"></i>IMU</span>
+              <span><i class="vision"></i>Vision</span>
+            </div>
+          </header>
+          <div class="timeline-scale" id="timeline-scale"></div>
+          <div class="timeline-track" id="timeline-track" aria-label="Detected event timeline"></div>
+          <div class="event-list" id="event-list"></div>
+        </article>
+
+        <article class="panel run-panel">
+          <header class="panel-header">
+            <div><span class="kicker">TIMING</span><h2>Run comparison</h2></div>
+            <span class="verified"><i></i> verified</span>
+          </header>
+          <div class="run-list" id="run-list"></div>
+        </article>
+
+        <article class="panel telemetry-panel" id="telemetry">
+          <header class="panel-header">
+            <div><span class="kicker">SYNCHRONIZED SIGNALS</span><h2>Ride telemetry</h2></div>
+            <div class="telemetry-values">
+              <span><i class="speed"></i>Speed km/h</span>
+              <span><i class="motion"></i>Visual motion</span>
+            </div>
+          </header>
+          <div class="chart-wrap">
+            <svg id="telemetry-chart" viewBox="0 0 1000 270" role="img" aria-label="Speed and visual-motion chart"></svg>
+          </div>
+          <div class="chart-axis" id="chart-axis"></div>
+        </article>
+
+        <article class="panel evidence-panel">
+          <header class="panel-header">
+            <div><span class="kicker">PROVENANCE</span><h2>Evidence health</h2></div>
+          </header>
+          <div id="evidence-health" class="evidence-health"></div>
+          <p class="audit-note">
+            Every fused event retains its raw contributors. Missing evidence lowers confidence;
+            it never disappears behind a single opaque score.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>TRAILVISION / LOCAL-FIRST ANALYSIS</span>
+      <span id="footer-status">Awaiting data</span>
+    </footer>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
+
